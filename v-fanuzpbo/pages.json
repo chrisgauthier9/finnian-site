@@ -17,7 +17,7 @@
    "at": "2026-12-01T00:00:00-05:00",
    "ref": "release-baby-im-yours",
    "done": true,
-   "note": "Shipped by hand 2026-12-01 (cover, download gate, links buttons). Branch merged with -s ours so it never replays. TODO: Bandcamp slug breakbot-baby-im-yours-finnian-edit-free-download is not live; gate stays download:'file' (finnian.ca streams the file). Flip T.download to 'bandcamp' and the dl href once Bandcamp is up."
+   "note": "Shipped by hand 2026-12-01 (cover, download gate, links buttons). Branch merged with -s ours so it never replays. Bandcamp flip done 2026-12-01: download page now download:'bandcamp' with the album link (gate TRACKS.download set)."
   },
   "dec18": {
    "label": "Dec 18, 12:00 am",
