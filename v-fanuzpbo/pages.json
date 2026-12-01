@@ -15,7 +15,9 @@
   "dec1": {
    "label": "Dec 1, 12:00 am",
    "at": "2026-12-01T00:00:00-05:00",
-   "ref": "release-baby-im-yours"
+   "ref": "release-baby-im-yours",
+   "done": true,
+   "note": "Shipped by hand 2026-12-01 (cover, download gate, links buttons). Branch merged with -s ours so it never replays. TODO: Bandcamp slug breakbot-baby-im-yours-finnian-edit-free-download is not live; gate stays download:'file' (finnian.ca streams the file). Flip T.download to 'bandcamp' and the dl href once Bandcamp is up."
   },
   "dec18": {
    "label": "Dec 18, 12:00 am",
@@ -144,7 +146,7 @@
   },
   {
    "id": "baiana",
-   "name": "baianà download",
+   "name": "baian\u00e0 download",
    "url": "/baiana/download/",
    "file": "baiana/download/index.html",
    "thumb": "now",
