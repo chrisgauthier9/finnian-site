@@ -8,12 +8,13 @@ Run from anywhere: python3 scripts/check_hub.py   (exit 1 when something is off)
 - pages not on main, or download pages with a pending stage, must carry "release": "YYYY-MM-DD"
 - warns when a stage branch is far behind main (merging it could undo live edits)
 Every stage needs "at" (ISO datetime with offset): .github/workflows/publish-due-stages.yml merges its branch into main then.
+Release pages (type "release") must follow the button standard: Spotify, Apple Music, SoundCloud, Download, Beatport, Deezer, Amazon Music, Tidal, in order, plain "btn" (see check_buttons).
 A stage may carry "ignore": [files] for known-stale leftovers.
 Published stages (2026-12-13): a stage is "done" with "liveCommit" (set by v-fanuzpbo/tools/archive_stage.py, run by the publish job). The check fails when
 - a stage whose branch is already on main is not marked done (the archive step did not run), or a done stage has no liveCommit / its liveCommit is not on main
 - a done stage is still listed in a page's changes/compare/thumb (the editor and hub would still show it as a date button)
 - v-fanuzpbo/past.json or previews/past/ do not match the published stages (every version's snapshot commit exists and every listed page preview is there)."""
-import os, json, subprocess, sys
+import os, json, re, subprocess, sys
 V = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "v-fanuzpbo")
 REPO = os.path.dirname(V)
 cfg = json.load(open(V + "/pages.json"))
@@ -100,6 +101,34 @@ for sid, st in stages.items():
         for n in sorted(set(re.findall(r'["\'(]/assets/([A-Za-z0-9_.\-]+)', h)) & added):
             if not os.path.exists(f"{V}/previews/assets/{n}"):
                 problems.append(f"stage {sid}, page {p['id']}: the editor will rewrite /assets/{n} to previews/assets/{n} but that file is missing: run tools/make_previews.py")
+# Release page button standard (2026-12-13, Chris): every release page's `<div class="stack">` holds only these buttons, in this order, all plain
+# class="btn" (none highlighted): Spotify, Apple Music, SoundCloud, Download (to /<song>/download/), Beatport, Deezer, Amazon Music, Tidal.
+# A store appears only when its real link exists (so a page may skip any), never Bandcamp. Checked on main's file and on every pending stage's
+# copy (the whole tree is replaced when a stage publishes). A version that only forwards to Hypeddit before release (location.replace) is skipped.
+BUTTONS = ["Spotify", "Apple Music", "SoundCloud", "Download", "Beatport", "Deezer", "Amazon Music", "Tidal"]
+def check_buttons(label, page, html):
+    if "location.replace(" in html: return
+    d = os.path.dirname(page["file"])
+    for st in re.findall(r'<div class="stack"[^>]*>(.*?)</div>', html, re.S):
+        st = re.sub(r"<!--.*?-->", "", st, flags=re.S)
+        last = -1
+        for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", st, re.S):
+            attrs, text = m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip()
+            cls = (re.search(r'class="([^"]*)"', attrs) or [None, ""])[1]
+            href = (re.search(r'href="([^"]*)"', attrs) or [None, ""])[1]
+            if text not in BUTTONS: problems.append(f"{page['id']} ({label}): button '{text}' is not in the standard list {BUTTONS}"); continue
+            i = BUTTONS.index(text)
+            if i <= last: problems.append(f"{page['id']} ({label}): button '{text}' is out of order or repeated (standard: {', '.join(BUTTONS)})")
+            last = max(last, i)
+            if cls.split() != ["btn"]: problems.append(f"{page['id']} ({label}): button '{text}' has class \"{cls}\", must be plain \"btn\" (none highlighted)")
+            if text == "Download" and href != f"/{d}/download/": problems.append(f"{page['id']} ({label}): Download must link to /{d}/download/, not {href}")
+for p in cfg["pages"]:
+    if p.get("type") != "release": continue
+    h = git("show", f"main:{p['file']}")
+    if h: check_buttons("main", p, h)
+    for sid, st in stages.items():
+        r = ref(st["ref"]); h = git("show", f"{r}:{p['file']}") if r else None
+        if h: check_buttons(sid, p, h)
 for n in notes: print("NOTE", n)
 for x in problems: print("MISMATCH", x)
 print("hub matches branches" if not problems else f"{len(problems)} mismatch(es): fix v-fanuzpbo/pages.json, run tools/make_previews.py")

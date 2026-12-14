@@ -95,6 +95,21 @@
    "type": "release"
   },
   {
+   "id": "gald",
+   "release": "2026-12-18",
+   "name": "Go A Little download (new)",
+   "url": "/go-a-little/download/",
+   "file": "go-a-little/download/index.html",
+   "thumb": "dec18",
+   "changes": [
+    "dec18"
+   ],
+   "compare": [
+    "dec18"
+   ],
+   "type": "download"
+  },
+  {
    "id": "bim",
    "release": "2026-12-01",
    "name": "Baby I'm Yours download",

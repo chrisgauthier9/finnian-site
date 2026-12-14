@@ -33,6 +33,14 @@ A page that forwards visitors somewhere right now is not shown as a page in the 
 ## Stage assets in the editor (2026-12-13)
 The editor's Worker rewrites `/assets/x` to `/v-fanuzpbo/previews/assets/x` for every file GitHub compare (merge base) lists as added on the stage branch, even if main got the same file later. `make_previews.py` copies all of those, and `check_hub.py` fails if one is missing (go-a-little-cover.jpg was a broken image in the Dec 18 view).
 
+## Release page button standard (Chris, 2026-12-13)
+Every release page's button stack uses these buttons in this order, all plain `class="btn"` (none highlighted): **Spotify, Apple Music, SoundCloud, Download, Beatport, Deezer, Amazon Music, Tidal.**
+- Download goes to the song's own `/<song>/download/` page. No Bandcamp button. A store button appears only once its real track link exists: never invent or guess one (a Hypeddit fallback may stand in for Spotify, Apple Music and Deezer until release morning, and the SoundCloud profile link for SoundCloud).
+- A page with no Beatport yet leaves it off (the `<!--BEATPORT-->` comment marks the slot on never-wanted-to-hurt-you; the extended mix is not on Beatport yet).
+- `scripts/check_hub.py` fails when a `release` page, on main or on any pending stage, has a button out of order, repeated, highlighted (`btn--solid` etc.), not in the list, or a Download that does not point at `/<song>/download/`. A version that only forwards to Hypeddit before release (`location.replace`) is skipped.
+- **Release morning:** fill the real store links (replace the Hypeddit fallbacks, then add Beatport, Amazon Music, Tidal in their slots, each only when its link exists), put the SoundCloud track id in the gate Worker, confirm the SoundCloud permalink on the download page, push, load the live pages.
+- **Every release gets its download page** (`/<song>/download/`, built by `gate/make_pages.py`, file mode until Bandcamp is public) and a `type: download` entry in `pages.json`; the gate Worker holds an `opens` time that refuses the whole flow and the file until release.
+
 ## Add a page
 1. Add an entry to `pages` in `pages.json`: `id` (short, unique), `type` (`main`, `release` or `download`: which section it sits in; pages with changes list first), `name`, `url`, `file` (path in the site repo), `thumb` (`now`),
    `changes` (`[]`), `compare` (`[]`).
