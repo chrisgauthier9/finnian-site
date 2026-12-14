@@ -22,6 +22,17 @@ The editor's date buttons are **Now plus stages that have not published yet**. P
 - `scripts/check_hub.py` also fails when a stage whose branch is on main is not done, a done stage has no/foreign `liveCommit`, a page still lists a done stage, or `past.json` and its previews disagree.
 - Dry run of the whole flow (nothing pushed): mirror-clone the repo, clone that, and run `python3 scripts/publish_due_stages.py --now 2026-12-18T00:01:00-05:00` there (tested 2026-12-13).
 
+## Forwarding pages show a card (2026-12-13)
+A page that forwards visitors somewhere right now is not shown as a page in the hub: the editor's Now (or any stage) view shows a card "This page forwards to <link, new tab>, until <date>", with Edit and Save off; the grid thumbnail and compare tile say "Forwards to <host>". Detected by `v-fanuzpbo/forward.js` from the page's own source (fetched raw from GitHub for the branch or commit being viewed, so no hand-kept list), at view time against the clock, so a dated forward drops away by itself:
+- counts: `if (Date.now() < Date.parse("ISO")) location.replace("url")` (active until the date), an undated top-level `location.replace/assign/href = "url"`, a timer-wrapped redirect, `<meta http-equiv="refresh">`;
+- ignores: redirects inside functions or click handlers, anything under another condition, `<noscript>`, comments, non-literal URLs.
+- A past version shows the card in past tense when its saved source (past.json `commit`) was forwarding at its `at` time.
+- Unit tests and a scan of every hub page: `node v-fanuzpbo/tools/test_forward.js [ISO time]`. Today only `go-a-little/index.html` forwards (to Hypeddit until Dec 18 00:00 Toronto); the Dec 18 stage branch has no redirect, so its view is the real page.
+- Limits: the raw source can be up to 5 minutes old (GitHub cache); if it cannot be fetched the normal view shows.
+
+## Stage assets in the editor (2026-12-13)
+The editor's Worker rewrites `/assets/x` to `/v-fanuzpbo/previews/assets/x` for every file GitHub compare (merge base) lists as added on the stage branch, even if main got the same file later. `make_previews.py` copies all of those, and `check_hub.py` fails if one is missing (go-a-little-cover.jpg was a broken image in the Dec 18 view).
+
 ## Add a page
 1. Add an entry to `pages` in `pages.json`: `id` (short, unique), `type` (`main`, `release` or `download`: which section it sits in; pages with changes list first), `name`, `url`, `file` (path in the site repo), `thumb` (`now`),
    `changes` (`[]`), `compare` (`[]`).
