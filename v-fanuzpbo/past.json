@@ -1,0 +1,29 @@
+{
+ "versions": [
+  {
+   "id": "nov30",
+   "label": "Nov 30",
+   "from": "2026-11-30",
+   "until": "2026-12-01",
+   "snapshot": "7d6d5e3",
+   "basis": "main as it stood just before the next version went live (that commit's first parent)",
+   "pages": [
+    "links",
+    "gal",
+    "bim"
+   ]
+  },
+  {
+   "id": "pre-nov30",
+   "label": "Before Nov 30",
+   "from": null,
+   "until": "2026-11-30",
+   "snapshot": "f9e20ab",
+   "basis": "main as it stood just before the next version went live (that commit's first parent)",
+   "pages": [
+    "home",
+    "links"
+   ]
+  }
+ ]
+}

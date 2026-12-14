@@ -51,9 +51,19 @@ def replace_merge(sid, b, at):
     for f in sorted(theirs):
         x = git("checkout", r, "--", f)
         if x.returncode: git("merge", "--abort"); return x.stderr
+    git("checkout", "HEAD", "--", *KEEP)   # belt and braces: the hub, workflows and scripts stay main's even if -X theirs touched them
     c = git("commit", "-q", "--no-edit", "-m", f"Auto-publish stage {sid}: {b} replaces earlier stages at {at.isoformat()}")
     if c.returncode and "nothing to commit" not in c.stdout + c.stderr: git("merge", "--abort"); return c.stdout + c.stderr
     return True
+def archive(sid):
+    """Right after a stage goes live: mark it done in pages.json and keep the version it replaced (Past dropdown).
+    v-fanuzpbo/tools/archive_stage.py is the single place that does this; HEAD is the publish commit, its first parent the outgoing version."""
+    x = subprocess.run([sys.executable, "v-fanuzpbo/tools/archive_stage.py", "--stage", sid, "--live", "HEAD"], cwd=REPO, capture_output=True, text=True)
+    print((x.stdout + x.stderr).strip())
+    if x.returncode: return False
+    git("add", "-A", "v-fanuzpbo")
+    c = git("commit", "-q", "-m", f"Archive stage {sid}: mark published, keep the replaced version as a Past version")
+    return c.returncode == 0 or "nothing to commit" in c.stdout + c.stderr
 fail = 0
 for at, sid, b in stages:
     tag = f"{sid} ({b}, {at.isoformat()})"
@@ -69,6 +79,8 @@ for at, sid, b in stages:
     m = replace_merge(sid, b, at)
     if m is not True:
         print(f"CONFLICT {tag}: aborted, nothing pushed\n{m}"); fail = 3; continue
+    if not archive(sid):   # never blocks the publish itself: the stage is live; the run still fails so the issue gets raised
+        print(f"ERROR {tag}: published, but the Past archive step failed (run v-fanuzpbo/tools/archive_stage.py --stage {sid} --live <publish commit>)"); fail = 1
     for i in range(5):
         if git("push", "origin", "main").returncode == 0: print(f"MERGED {tag} and pushed"); break
         git("fetch", "-q", "origin", "main"); git("rebase", "-q", "origin/main")

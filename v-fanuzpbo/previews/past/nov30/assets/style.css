@@ -1,0 +1,435 @@
+/* finnian.ca – site and links page. Design v2, 2026-09-12.
+
+   Built from two sources, both in `Projects/Finnian/brand/` and the vault:
+
+   - Brand Guide V1 (Laleh): Sunshine Yellow #FEDC00 as the root colour, black and
+     off-white #F1F1F3, accents blue #4060AB / green #8BC43F / red #DE3731. Neue Haas
+     Grotesk Display for everything, Space Mono for eyebrows, captions and CTAs in
+     full caps with wide tracking. Archetype Explorer: far away but familiar.
+   - The Pinterest board (62 pins, read 2026-09-09): the collage technique. A
+     desaturated photograph as the base; human figures cut out and filled as flat
+     single-colour silhouettes; flat colour fields as panels and frames; hand-drawn
+     scribbles over the top; typewriter text blocks; contact-sheet grids of small
+     frames as a layout device; display type lowercase, often ending in a full stop,
+     always laid over an image.
+
+   So the page is paper, not black. The deck is white-ground and the collage pins
+   are paper-ground; v1's black ground was a reading of "electric" that the board
+   does not actually make. Black is used the way the deck uses it: as bands.
+
+   Neue Haas Grotesk is licensed and not served from here; the stack leads with
+   Helvetica Neue, which it descends from. When an Adobe Fonts kit exists, add the
+   <link> to both pages and change `--font`. Nothing else moves.
+
+   Photographs are plain monochrome, no cutouts: Chris looked at the flat-fill
+   silhouettes on 2026-09-12 and asked for regular photography instead. Nobody
+   identifiable appears in them. */
+
+:root {
+  --paper: #f1f1f3;
+  --black: #000000;
+  --yellow: #fedc00;
+  --blue: #4060ab;
+  --green: #8bc43f;
+  --red: #de3731;
+
+  /* Every band sets these three. Components read only these. */
+  --bg: var(--paper);
+  --fg: var(--black);
+  --accent: var(--yellow);
+  --fg-dim: rgba(0, 0, 0, 0.56);
+  --rule: rgba(0, 0, 0, 0.16);
+
+  --wide: 1180px;
+  --measure: 620px;
+  --gutter: 28px;
+  --band-y: clamp(80px, 12vw, 140px);
+
+  --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px; --s7: 72px;
+
+  --font: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  --mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 720px) {
+  :root { --gutter: 20px; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--black);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0.01em; /* the guide's tracking 10 */
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+
+.wrap {
+  width: 100%;
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* ---------- tones: every band is paper, yellow or black ---------- */
+
+[data-tone="paper"]  { --bg: var(--paper);  --fg: var(--black); --accent: var(--yellow); --fg-dim: rgba(0,0,0,0.56);        --rule: rgba(0,0,0,0.16); }
+[data-tone="yellow"] { --bg: var(--yellow); --fg: var(--black); --accent: var(--black);  --fg-dim: rgba(0,0,0,0.62);        --rule: rgba(0,0,0,0.22); }
+[data-tone="black"]  { --bg: var(--black);  --fg: var(--paper); --accent: var(--yellow); --fg-dim: rgba(241,241,243,0.62);  --rule: rgba(241,241,243,0.18); }
+
+.band { background: var(--bg); color: var(--fg); }
+
+/* ---------- type ---------- */
+
+.mono, .eyebrow, .caption, .btn, .nav__links a {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.eyebrow { margin: 0 0 var(--s4); color: var(--fg); }
+.eyebrow b { font-weight: 400; color: var(--accent); }
+[data-tone="yellow"] .eyebrow b { color: var(--black); }
+.hero .eyebrow b { color: var(--black); }
+.eyebrow--yellow, .eyebrow--yellow b { color: var(--yellow); }
+.eyebrow--black, .eyebrow--black b { color: var(--black); }
+
+.display {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  text-transform: lowercase;
+}
+
+/* The full stop is the Aftersun pin. It is a design mark, not copy, so it is
+   drawn here and takes the accent colour. */
+.display--stop::after { content: "."; color: var(--accent); }
+[data-tone="yellow"] .display--stop::after { color: var(--black); }
+
+.wordmark {
+  font-size: clamp(4.5rem, 13vw, 11rem);
+  line-height: 0.82;
+}
+.wordmark-img { display: block; width: 4.4em; height: auto; margin-left: -0.125em; } /* the PNG has 2.8% empty space left of the f; pull it back so the f lines up with the text */
+
+/* The split hero's right column is 45% of the page, so the wordmark there is
+   sized to the column, not the viewport, or the asterisk falls off the edge. */
+.hero__copy .wordmark { font-size: clamp(4rem, 8.4vw, 9.25rem); }
+@media (max-width: 860px) { .hero__copy .wordmark { font-size: clamp(4rem, 15vw, 7rem); } }
+
+h2.display { font-size: clamp(2.75rem, 7vw, 5.5rem); }
+
+.lede { margin: 0 0 var(--s5); max-width: 42ch; font-size: 1.125rem; line-height: 1.5; }
+.prose p { margin: 0 0 var(--s3); max-width: 58ch; color: var(--fg); }
+.prose p:last-child { margin-bottom: 0; }
+
+/* A typewriter block: mono, sentence case, ragged, the way the collage pins
+   carry their captions. */
+.typed {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  max-width: 34ch;
+  margin: 0;
+}
+
+/* ---------- nav ---------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--black);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 60px;
+}
+
+.nav__mark {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.nav__mark-img { display: block; height: 26px; width: auto; }
+
+.nav__links { display: flex; gap: 26px; }
+.nav__links a { text-decoration: none; color: var(--black); }
+.nav__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 560px) {
+  .nav__links a:not(.nav__cta) { display: none; }
+}
+
+/* ---------- hero: photograph left, paper right ---------- */
+
+.hero {
+  display: grid;
+  /* exactly one screen: below the sticky nav (61px), above the logo bar (55px), so About starts at the fold */
+  --hero-h: max(420px, calc(100svh - 61px - 55px - env(safe-area-inset-bottom)));
+  height: var(--hero-h);
+  /* photo column as wide as the hero is tall (capped at half the page), so the square photo shows whole */
+  grid-template-columns: min(var(--hero-h), 50vw) minmax(0, 1fr);
+}
+
+.hero__plate {
+  position: relative;
+  background: #cfcfd3 url("hero-release.webp?v=1") center / cover no-repeat;
+}
+
+.hero__copy {
+  position: relative;
+  isolation: isolate; /* so the ring's z-index:-1 stays above the band, behind the type */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--s7) var(--gutter) var(--s7) clamp(28px, 5vw, 72px);
+  overflow: hidden;
+}
+
+.hero__copy .wordmark-img { margin-bottom: -0.14em; } /* PNG has empty space under the letters */
+.hero__copy .typed { margin-top: var(--s4); }
+
+/* release day: one line in the display face with a single button beside it */
+.hero__out { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); margin-top: var(--s4); }
+.hero__out-line { margin: 0; font-family: var(--font); font-weight: 700; font-size: clamp(1.4rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: -0.01em; text-transform: lowercase; }
+.hero__out .btn { width: auto; padding-left: 28px; padding-right: 28px; }
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s5); }
+.hero__actions .btn { width: auto; padding-left: 28px; padding-right: 28px; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; height: auto; }
+  .hero__plate { aspect-ratio: 1; background-position: center; } /* full square photo on phones */
+   
+  .hero__copy { padding: var(--s6) var(--gutter); }
+}
+
+/* ---------- bands ---------- */
+
+.band__inner { padding-top: var(--band-y); padding-bottom: var(--band-y); }
+.band + .band { border-top: 1px solid var(--black); }
+[data-tone="black"] + [data-tone="black"] { border-top-color: var(--rule); }
+
+/* Two columns, headline left and content right, collapsing on phones. */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s6) clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; gap: var(--s5); } }
+
+/* ---------- release band ---------- */
+
+.release .display { margin-bottom: var(--s4); }
+.release__meta { margin: 0 0 var(--s5); font-size: 1.125rem; }
+.release .btn { max-width: 240px; }
+
+/* A big black scribble sits in the right column of the yellow band. */
+.release__mark {
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  height: auto;
+  color: var(--black);
+  justify-self: end;
+  mix-blend-mode: multiply; /* drops the image's white ground onto the yellow band */
+}
+@media (max-width: 860px) { .release__mark { width: 200px; justify-self: start; } }
+
+/* Platform links as a row of pills. */
+.grid-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 860px) { .grid-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- about: colour photograph on the black band ---------- */
+
+.portrait {
+  position: relative;
+  margin: 0;
+  max-width: 520px;
+}
+/* A flat yellow panel behind and offset from the photograph. */
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 18px -18px -18px 18px;
+  background: var(--yellow);
+}
+.portrait img { position: relative; z-index: 1; border: 1px solid var(--fg); } /* explicit: the ::before panel painted over it on the paper band */
+#about .portrait img, #list .portrait img { border: 0; }
+#list .portrait img { aspect-ratio: 1; object-fit: cover; object-position: 30% center; } /* keeps the cut-out figure in frame */
+#about .portrait img { aspect-ratio: 1; object-fit: cover; } /* square, to match the subscribe photo */
+#about .cols, #list .cols { align-items: center; } /* text sits level with the middle of the photo */
+.portrait figcaption { position: relative; margin-top: calc(18px + var(--s4)); } /* clears the offset panel */
+
+.download .display { margin-bottom: var(--s4); }
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 16px 22px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover, .btn:focus-visible { background: var(--fg); color: var(--bg); }
+
+.btn--solid { background: var(--fg); color: var(--bg); }
+.btn--solid:hover, .btn--solid:focus-visible { background: var(--accent); color: var(--black); border-color: var(--accent); }
+[data-tone="yellow"] .btn--solid:hover, [data-tone="yellow"] .btn--solid:focus-visible { background: var(--paper); border-color: var(--black); }
+
+.stack { display: grid; gap: 10px; }
+
+/* ---------- signup ---------- */
+
+.signup { display: grid; gap: 10px; max-width: 440px; }
+
+.signup input[type="email"] {
+  width: 100%;
+  padding: 16px 22px;
+  border: 1px solid var(--black);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--black);
+  font: inherit;
+}
+.signup input::placeholder { color: rgba(0,0,0,0.42); }
+.signup input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+
+.signup__note { margin: var(--s1) 0 0; }
+.form-status { margin: 0; font-size: 0.875rem; }
+.form-status:empty { display: none; }
+
+/* ---------- footer ---------- */
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding-top: 44px;
+  padding-bottom: 56px;
+}
+.footer a { text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- links page ---------- */
+
+.links-page { min-height: 100svh; padding: 48px 0 64px; }
+.links-page .wrap { max-width: 460px; }
+
+.links-page .tile {
+  position: relative;
+  margin: 0 0 var(--s5);
+  border: 1px solid var(--black);
+  background: #cfcfd3 url("tile.jpg?v=5") center / cover no-repeat;
+  aspect-ratio: 4 / 3;
+}
+.links-page .avatar {
+  position: absolute;
+  left: 16px;
+  bottom: -28px;
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  border: 1px solid var(--black);
+  background: var(--paper) url("avatar.jpg?v=5") center / cover no-repeat;
+}
+
+.links-page .wordmark { font-size: clamp(3.25rem, 15vw, 4.5rem); margin-top: var(--s6); }
+.links-page .typed { margin: var(--s3) 0 var(--s5); }
+.links-page .foot { margin: 30px 0 0; }
+
+.social { display: flex; justify-content: center; gap: 14px; margin: var(--s4) 0; }
+.social__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+  color: var(--fg);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.social__link:hover, .social__link:focus-visible { background: var(--fg); color: var(--bg); }
+.social__link svg { width: 22px; height: 22px; }
+
+/* ---------- release page: /you-got-me/ ---------- */
+
+.release-page { min-height: calc(100svh - 60px); }
+.release-page .display { font-size: clamp(3.25rem, 8vw, 6.5rem); margin-bottom: var(--s4); }
+.release-page__art { max-width: 480px; }
+.release-page__art::before { background: var(--black); } /* the offset panel, black on the yellow band */
+.release-page__actions { max-width: 440px; }
+.release-page__or { margin: var(--s6) 0 var(--s3); }
+@media (max-width: 860px) { .release-page__art { max-width: 360px; } }
+
+.btn--new { background: var(--yellow); color: var(--black); border: 2px solid var(--black); padding: 16px 20px; line-height: 1.4; font-size: clamp(0.6rem, 3.1vw, 0.75rem); letter-spacing: 0.14em; white-space: nowrap; box-shadow: 6px 6px 0 var(--black); margin-bottom: 14px; animation: btn-jiggle 4s ease-in-out 1s infinite; }
+.btn--new:hover, .btn--new:focus-visible { background: var(--black); color: var(--yellow); border-color: var(--black); }
+@keyframes btn-jiggle {
+  0%, 12%, 100% { transform: none; }
+  3% { transform: rotate(-1.5deg) translateX(-3px); }
+  6% { transform: rotate(1.5deg) translateX(3px); }
+  9% { transform: rotate(-1deg) translateX(-2px); }
+}
+@media (prefers-reduced-motion: reduce) { .btn--new { animation: none; } }
+.stack__sep { position: relative; width: 40%; height: 1px; margin: 8px auto 12px; background: var(--fg); }
+.stack__sep::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border: 1px solid var(--fg); border-radius: 50%; background: var(--yellow); }
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto; } }
+
+/* ---------- fixed social bar ---------- */
+
+.social-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; justify-content: center; gap: clamp(20px, 5vw, 40px);
+  padding: 10px var(--s3) calc(10px + env(safe-area-inset-bottom));
+  background: rgba(241, 241, 243, 0.55); border-top: 1px solid var(--rule);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.social-bar a { display: flex; padding: 6px; color: var(--black); }
+.social-bar a:hover { opacity: 0.6; }
+.social-bar svg { width: 22px; height: 22px; fill: currentColor; }
+body:has(.social-bar) { padding-bottom: 58px; }
+
+/* links page, phones: let the tilted pre-save button wrap instead of running off the screen */
+@media (max-width: 480px) {
+  .stack { grid-template-columns: minmax(0, 1fr); }
+  .btn--new { white-space: normal; overflow-wrap: anywhere; font-size: 0.75rem; letter-spacing: 0.1em; box-shadow: 4px 4px 0 var(--black); padding: 18px 26px; }
+  .btn--new .btn__sub { display: block; }
+}
+@media (max-width: 380px) { .btn--new { font-size: 0.68rem; letter-spacing: 0.06em; padding: 18px 22px; } }

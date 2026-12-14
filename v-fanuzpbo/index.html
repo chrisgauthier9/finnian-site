@@ -11,6 +11,7 @@ var today=new Date().toLocaleDateString("en-CA",{timeZone:"America/Toronto"});
 var unr=function(p){return"";var d=p.release.split("-");return '<span class="bd unr">Unreleased &middot; out '+MO[+d[1]-1]+' '+(+d[2])+'</span>'};
 var live=function(u){return '<a class="live" href="https://finnian.ca'+E(u)+'" target="_blank" rel="noopener">Open live &#8599;</a>'};
 fetch("/v-fanuzpbo/pages.json").then(function(r){return r.json()}).then(function(c){
+ c.pages.forEach(function(p){var dn=function(s){return c.stages[s]&&c.stages[s].done};p.changes=p.changes.filter(function(s){return !dn(s)});p.compare=p.compare.filter(function(s){return !dn(s)});if(dn(p.thumb))p.thumb="now"});  /* published stages are Now; history is in Past */
  var card=function(p){
   if(EDIT){var eh="/v-fanuzpbo/edit/?p="+p.id+"&s="+p.thumb;if(p.thumb==="now"&&p.nowRedirect)eh=null;
    var th2='<div class="th" style="width:156px;height:156px"><iframe sandbox="allow-scripts" src="/v-fanuzpbo/previews/'+p.thumb+'/'+p.id+'.html" title="" tabindex="-1" loading="lazy" style="width:390px;height:390px;transform:scale(.4)"></iframe></div>';

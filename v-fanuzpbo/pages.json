@@ -10,14 +10,17 @@
    "ref": "release/go-a-little-presave",
    "ignore": [
     "never-wanted-to-hurt-you/index.html"
-   ]
+   ],
+   "done": true,
+   "liveCommit": "7d6d5e3ec1dba6007f90f7fb734c54b93180ea25"
   },
   "dec1": {
    "label": "Dec 1, 12:00 am",
    "at": "2026-12-01T00:00:00-05:00",
    "ref": "release-baby-im-yours",
    "done": true,
-   "note": "Shipped by hand 2026-12-01 (cover, download gate, links buttons). Branch merged with -s ours so it never replays. Bandcamp flip done 2026-12-01: download page now download:'bandcamp' with the album link (gate TRACKS.download set)."
+   "note": "Shipped by hand 2026-12-01 (cover, download gate, links buttons). Branch merged with -s ours so it never replays. Bandcamp flip done 2026-12-01: download page now download:'bandcamp' with the album link (gate TRACKS.download set).",
+   "liveCommit": "467a6004fa50452a0100685d5a31f979f671649e"
   },
   "dec18": {
    "label": "Dec 18, 12:00 am",
@@ -36,12 +39,10 @@
    "file": "index.html",
    "thumb": "now",
    "changes": [
-    "nov30",
     "dec18"
    ],
    "compare": [
     "now",
-    "nov30",
     "dec18"
    ],
    "type": "main"
@@ -53,14 +54,10 @@
    "file": "links/index.html",
    "thumb": "now",
    "changes": [
-    "nov30",
-    "dec1",
     "dec18"
    ],
    "compare": [
     "now",
-    "nov30",
-    "dec1",
     "dec18"
    ],
    "type": "main"
@@ -83,13 +80,12 @@
    "name": "Go A Little (new)",
    "url": "/go-a-little/",
    "file": "go-a-little/index.html",
-   "thumb": "nov30",
+   "thumb": "now",
    "changes": [
-    "nov30",
     "dec18"
    ],
    "compare": [
-    "nov30",
+    "now",
     "dec18"
    ],
    "placeholders": {
@@ -105,12 +101,9 @@
    "url": "/baby-im-yours/download/",
    "file": "baby-im-yours/download/index.html",
    "thumb": "now",
-   "changes": [
-    "dec1"
-   ],
+   "changes": [],
    "compare": [
-    "now",
-    "dec1"
+    "now"
    ],
    "type": "download"
   },

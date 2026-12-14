@@ -9,6 +9,10 @@ html,body{height:100%}body{display:flex;flex-direction:column;height:100dvh;over
 .tb button.on{background:var(--accent);border-color:var(--accent);color:#17171a}
 .tb button.v{background:transparent;color:var(--ink);border-color:var(--line)}.tb button.v.on{border:2px solid var(--chg);color:var(--chg);background:transparent}
 button:disabled{opacity:.5}
+.tb select{font:700 13px var(--display);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:9px 12px;cursor:pointer;max-width:100%}
+.tb select.on{border:2px solid var(--chg);color:var(--chg)}
+#pastnote{display:none;margin:0;padding:6px 12px;font-size:13px;background:var(--card);border-bottom:1px solid var(--line);color:var(--ink)}
+#pastnote b{font:700 11px var(--display);text-transform:uppercase;letter-spacing:.06em;background:var(--chg);color:#fff;border-radius:99px;padding:2px 9px;margin-right:6px;white-space:nowrap}
 #stage{flex:1;min-height:0;display:flex;justify-content:center;background:var(--line);padding:0 0 0}
 #stage iframe{border:0;background:#fff;width:100%;max-width:440px;height:100%;display:block}#stage.wide iframe{max-width:none}
 #msg{position:absolute;left:12px;right:12px;top:96px;z-index:5;padding:10px 12px;border-radius:10px;font-size:14px;display:none;background:var(--card);border:1px solid var(--line)}
@@ -25,6 +29,7 @@ button:disabled{opacity:.5}
 <body>
 <header class="top"><a href="/v-fanuzpbo/">&larr; Back</a><h1 id="t">edit</h1><code id="u"></code></header>
 <div class="tb" id="tb"></div>
+<p id="pastnote"></p>
 <div id="msg"></div>
 <div id="stage"><div id="lock"></div></div>
 <div class="sheet" id="sheet"></div>
@@ -48,24 +53,51 @@ function api(path,body){
   if(r.status===404)throw new Error("This device is not signed in. Open your edit link once.");
   if(!r.ok)throw new Error((j&&j.error)||"error "+r.status);return j})})}
 function lock(t){$("lock").style.display="block";$("lock").textContent=t;$("bar").style.display="none"}
-fetch("/v-fanuzpbo/pages.json").then(function(r){return r.json()}).then(function(c){
+var PAST=[];
+Promise.all([fetch("/v-fanuzpbo/pages.json").then(function(r){return r.json()}),fetch("/v-fanuzpbo/past.json").then(function(r){return r.json()}).catch(function(){return{versions:[]}})]).then(function(rs){
+ var c=rs[0];PAST=(rs[1].versions||[]);
  cfg=c;pg=c.pages.filter(function(x){return x.id===q.get("p")})[0];
  if(!pg){location.href="/v-fanuzpbo/";return}
  $("t").textContent=pg.name;(function(){var td=new Date().toLocaleDateString("en-CA",{timeZone:"America/Toronto"});if(false){var d=pg.release.split("-"),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],b=document.createElement("span");b.textContent="Unreleased \u00b7 out "+M[+d[1]-1]+" "+(+d[2]);b.style.cssText="background:#c0392b;color:#fff;font:700 11px sans-serif;padding:2px 9px;border-radius:99px;margin-left:8px;white-space:nowrap";$("t").appendChild(b)}})();$("u").textContent="finnian.ca"+pg.url;
- var vs=(pg.compare&&pg.compare.length?pg.compare:["now"]).filter(function(s){return !(s==="now"&&pg.nowRedirect)});
+ // Date buttons: Now plus stages that have not published yet. A published stage ("done") is Now; its old version is under Past.
+ var vs=(pg.compare&&pg.compare.length?pg.compare:["now"]).filter(function(s){return !(s==="now"&&pg.nowRedirect)&&!(c.stages[s]&&c.stages[s].done)});
+ if(!vs.length)vs=["now"];
+ var mine=PAST.filter(function(v){return v.pages.indexOf(pg.id)>=0});
  stg=vs.indexOf(q.get("s"))>=0?q.get("s"):vs[0];
+ var pv=null,want=q.get("s");
+ if(want&&vs.indexOf(want)<0){pv=mine.filter(function(v){return v.id===want})[0]||null;  // old link like ?s=dec1 opens that version as a past one
+  if(!pv&&c.stages[want]&&c.stages[want].done)setTimeout(function(){msg(c.stages[want].label.replace(/^~/,"")+" is published and this page is the same as Now, so showing Now.",true)},400)}
  if(!TOK){lock("Editing is locked on this device. Open your private edit link once and it stays unlocked.");return}
- $("tb").innerHTML='<button id="bedit" class="on">Edit: on</button><button id="bwide" class="alt">Wide</button><span style="flex:1"></span>'+vs.map(function(s){return '<button class="v'+(s===stg?" on":"")+'" data-s="'+s+'">'+E(c.stages[s].label.replace(/^~/,""))+'</button>'}).join("");
+ $("tb").innerHTML='<button id="bedit" class="on">Edit: on</button><button id="bwide" class="alt">Wide</button><span style="flex:1"></span>'+vs.map(function(s){return '<button class="v'+(s===stg?" on":"")+'" data-s="'+s+'">'+E(c.stages[s].label.replace(/^~/,""))+'</button>'}).join("")+
+  (mine.length?'<select id="past" aria-label="Past versions"><option value="">Past</option>'+mine.map(function(v){return '<option value="'+E(v.id)+'">'+E(v.label)+'</option>'}).join("")+'</select>':"");
  $("bedit").onclick=function(){editOn=!editOn;this.textContent="Edit: "+(editOn?"on":"off");this.classList.toggle("on",editOn);if(doc)doc.documentElement.classList.toggle("fa-edit",editOn);closeSheet()};
  $("bwide").onclick=function(){$("stage").classList.toggle("wide");this.classList.toggle("on")};
  [].forEach.call($("tb").querySelectorAll(".v"),function(b){b.onclick=function(){
   if(Object.keys(pending).length&&!confirm("Discard your unsaved edits?"))return;
-  [].forEach.call($("tb").querySelectorAll(".v"),function(x){x.classList.toggle("on",x===b)});stg=b.dataset.s;load()}});
- load();
+  [].forEach.call($("tb").querySelectorAll(".v"),function(x){x.classList.toggle("on",x===b)});if($("past")){$("past").value="";$("past").classList.remove("on")}stg=b.dataset.s;load()}});
+ if($("past"))$("past").onchange=function(){
+  if(Object.keys(pending).length&&!confirm("Discard your unsaved edits?")){this.value=cur_past?cur_past.id:"";return}
+  var v=mine.filter(function(x){return x.id===$("past").value})[0];
+  if(!v){[].forEach.call($("tb").querySelectorAll(".v"),function(x){x.classList.toggle("on",x.dataset.s===stg)});$("past").classList.remove("on");showPast(null);return}
+  [].forEach.call($("tb").querySelectorAll(".v"),function(x){x.classList.remove("on")});$("past").classList.add("on");showPast(v)};
+ if(pv){[].forEach.call($("tb").querySelectorAll(".v"),function(x){x.classList.remove("on")});if($("past")){$("past").value=pv.id;$("past").classList.add("on")}showPast(pv)}else load();
 });
+var cur_past=null;
+function fdate(d){var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p=d.split("-");return m[+p[1]-1]+" "+(+p[2])}
+// Past version: a saved copy of what was live (from git, see v-fanuzpbo/README.md). View only: no editing, no Save.
+function showPast(v){
+ cur_past=v;pending={};sel=null;closeSheet();doc=null;
+ var old=$("stage").querySelector("iframe");if(old)old.remove();
+ if(!v){load();return}
+ $("pastnote").style.display="block";
+ $("pastnote").innerHTML='<b>Past version</b>'+E(v.from?"Live "+fdate(v.from)+" to "+fdate(v.until):"Live until "+fdate(v.until))+'. As it stood on '+E(fdate(v.until))+' (commit '+E(v.snapshot)+'). View only: a silent copy, so players and scripts are off.';
+ $("bedit").disabled=true;$("bedit").textContent="Edit: off";$("bedit").classList.remove("on");$("bar").style.display="none";$("sheet").style.display="none";
+ $("lock").style.display="none";
+ var f=document.createElement("iframe");f.title="past version";f.setAttribute("sandbox","allow-scripts");f.src="/v-fanuzpbo/previews/past/"+encodeURIComponent(v.id)+"/"+encodeURIComponent(pg.id)+".html";$("stage").appendChild(f)}
 function isMain(){return stg==="now"}
 function label(){return cfg.stages[stg].label.replace(/^~/,"")}
 function load(){
+ cur_past=null;$("pastnote").style.display="none";$("bedit").disabled=false;$("bedit").textContent="Edit: "+(editOn?"on":"off");$("bedit").classList.toggle("on",editOn);$("bar").style.display=TOK?"flex":"none";
  pending={};sel=null;closeSheet();doc=null;refresh();
  ref=cfg.stages[stg].ref;
  $("bpub").textContent="Save";

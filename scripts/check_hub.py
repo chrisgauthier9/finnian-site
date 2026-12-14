@@ -8,7 +8,11 @@ Run from anywhere: python3 scripts/check_hub.py   (exit 1 when something is off)
 - pages not on main, or download pages with a pending stage, must carry "release": "YYYY-MM-DD"
 - warns when a stage branch is far behind main (merging it could undo live edits)
 Every stage needs "at" (ISO datetime with offset): .github/workflows/publish-due-stages.yml merges its branch into main then.
-A stage may carry "ignore": [files] for known-stale leftovers."""
+A stage may carry "ignore": [files] for known-stale leftovers.
+Published stages (2026-12-13): a stage is "done" with "liveCommit" (set by v-fanuzpbo/tools/archive_stage.py, run by the publish job). The check fails when
+- a stage whose branch is already on main is not marked done (the archive step did not run), or a done stage has no liveCommit / its liveCommit is not on main
+- a done stage is still listed in a page's changes/compare/thumb (the editor and hub would still show it as a date button)
+- v-fanuzpbo/past.json or previews/past/ do not match the published stages (every version's snapshot commit exists and every listed page preview is there)."""
 import os, json, subprocess, sys
 V = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "v-fanuzpbo")
 REPO = os.path.dirname(V)
@@ -20,12 +24,13 @@ def ref(b):
         if git("rev-parse", "--verify", "-q", c): return c
 subprocess.run(["git", "fetch", "-q", "origin"], cwd=REPO, capture_output=True)
 problems, notes = [], []
-stages = {k: v for k, v in cfg["stages"].items() if k != "now"}
+all_stages = {k: v for k, v in cfg["stages"].items() if k != "now"}
+stages = {k: v for k, v in all_stages.items() if not v.get("done")}   # pending: not yet published
 branches = set()
 for line in (git("branch", "-a", "--format=%(refname:short)") or "").splitlines():
     b = line.replace("origin/", "", 1)
     if b.startswith(("release/", "release-")) and b != "release-day": branches.add(b)
-refs = {s["ref"] for s in stages.values()}
+refs = {s["ref"] for s in all_stages.values()}
 retired = set(cfg.get("retired", []))
 for b in sorted(branches - refs - retired):
     problems.append(f"branch {b} is not a hub stage and not in 'retired': add it as a stage or retire it")
@@ -51,6 +56,25 @@ for p in cfg["pages"]:
     if git("rev-parse", "-q", "--verify", f"main:{p['file']}") is None and not p["changes"]:
         problems.append(f"page {p['id']}: {p['file']} is not on main and has no stage")
 import datetime
+def on_main(c): return subprocess.run(["git", "merge-base", "--is-ancestor", c, "main"], cwd=REPO, capture_output=True).returncode == 0
+for sid, st in all_stages.items():
+    r = ref(st["ref"])
+    if not st.get("done"):
+        if r and on_main(r): problems.append(f"stage {sid}: branch {st['ref']} is already on main but the stage is not done: run python3 v-fanuzpbo/tools/archive_stage.py --stage {sid} --live <the commit it went live in>")
+        continue
+    lc = st.get("liveCommit")
+    if not lc or not git("rev-parse", "-q", "--verify", lc + "^{commit}"): problems.append(f"stage {sid}: done but liveCommit missing or not in git (run archive_stage.py)")
+    elif not on_main(lc): problems.append(f"stage {sid}: liveCommit {lc[:7]} is not on main")
+for p in cfg["pages"]:
+    for sid in p["changes"] + p["compare"] + [p.get("thumb", "now")]:
+        if all_stages.get(sid, {}).get("done"): problems.append(f"page {p['id']}: still lists published stage '{sid}' (changes/compare/thumb): run archive_stage.py")
+past = json.load(open(V + "/past.json")) if os.path.exists(V + "/past.json") else None
+done_n = sum(1 for st in all_stages.values() if st.get("done"))
+if done_n and past is None: problems.append("v-fanuzpbo/past.json is missing: run tools/make_previews.py")
+for v in (past or {}).get("versions", []):
+    if not git("rev-parse", "-q", "--verify", v["snapshot"] + "^{commit}"): problems.append(f"past version {v['id']}: snapshot commit {v['snapshot']} not in git")
+    for pid in v["pages"]:
+        if not os.path.exists(f"{V}/previews/past/{v['id']}/{pid}.html"): problems.append(f"past version {v['id']}: preview for page {pid} is missing: run tools/make_previews.py")
 for p in cfg["pages"]:
     not_on_main = git("rev-parse", "-q", "--verify", f"main:{p['file']}") is None
     if not p.get("release") and (not_on_main or (p.get("type") == "download" and p["changes"])):
