@@ -10,6 +10,12 @@ GitHub Pages serves `main` to finnian.ca about a minute after a push. There is n
 
 - **Chris and Laleh both have full permission to change and publish the site.** Neither needs the other's
   review or approval. Whoever you are working with decides, and their OK is enough to push to `main`.
+- **That covers everything here (Chris, 2026-12-14): every page, the dashboard `finnian.ca/v-fanuzpbo/` and its code
+  in `v-fanuzpbo/`, dated versions and their `release/...` branches, and the download gate's code (`finnian-gate` repo).**
+  Laleh's Claude never needs to wait for Chris. The dashboard's code is edited in this repo, no sign-in needed; only its
+  in-browser editor needs the private edit link opened once per browser.
+- **While a dated version is waiting** (a stage in `v-fanuzpbo/pages.json` without `done`), make the same change on its
+  `ref` branch too. On its date that branch replaces the whole site, so anything only on `main` disappears.
 - Preview locally first, show them, then commit and push to `main`. No branches or merge requests needed.
 - Always `git pull --rebase` before starting and before pushing. Never force-push. Never rewrite `main`.
 - If the change is something the other person would want to know about, leave them an FYI line in
