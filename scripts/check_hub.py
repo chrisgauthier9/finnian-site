@@ -2,7 +2,7 @@
 """Check that the version hub (v-fanuzpbo/pages.json) matches the real release branches.
 Run from anywhere: python3 scripts/check_hub.py   (exit 1 when something is off)
 - every release/* and release-* branch must be a stage ref, or be listed under "retired" in pages.json
-- every html page a stage branch changes vs main must be a page whose `changes` and `compare` include that stage
+- every html page whose file differs between main and the stage branch tip (2-dot diff, not the merge base: publishing replaces the whole tree, and the same fix made on both branches is no change) must be a page whose `changes` and `compare` include that stage
 - every page's `changes` stage must really have that file on the stage's branch
 - every page `file` must exist on main, or have a stage
 - pages not on main, or download pages with a pending stage, must carry "release": "YYYY-MM-DD"
@@ -38,7 +38,7 @@ byfile = {p["file"]: p for p in cfg["pages"]}
 for sid, st in stages.items():
     r = ref(st["ref"])
     if not r: problems.append(f"stage {sid}: ref {st['ref']} does not exist"); continue
-    changed = [f for f in (git("diff", "--name-only", f"main...{r}") or "").splitlines()
+    changed = [f for f in (git("diff", "--name-only", "main", r) or "").splitlines()
                if f.endswith(".html") and not f.startswith("v-fanuzpbo/") and f not in st.get("ignore", [])]
     for f in changed:
         p = byfile.get(f)
