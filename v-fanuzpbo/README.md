@@ -13,6 +13,15 @@ Files: `pages.json` (the only thing to edit by hand; `scripts/check_hub.py` at t
 
 **Every page for an unreleased track carries `"release": "YYYY-MM-DD"` in `pages.json`** (the go-live date, Eastern). The hub card and editor header show a red "Unreleased, out Dec 1" badge until that date, then it vanishes by itself; `check_hub.py` fails if a download page with a stage, or a page not yet on main, lacks it. Remove the field (or leave it) once live.
 
+## Published stages and Past versions (2026-12-13)
+The editor's date buttons are **Now plus stages that have not published yet**. Published stages are **Past**.
+- **One source:** a stage is published when `pages.json` has `"done": true` and `"liveCommit"` (the commit on main where it went live: the auto-publish merge commit, or the hand-ship commit). `tools/archive_stage.py --stage <id> --live <commit>` writes both, drops the stage from every page's `changes`/`compare`, sets `thumb` back to `now`, then runs `make_previews.py`. `scripts/publish_due_stages.py` runs it automatically right after it merges a stage and pushes both commits (merge, then "Archive stage"), so nothing is edited by hand when Dec 18 goes live. If the archive step fails the stage is still live, the run fails and raises the usual GitHub issue; fix with the command above. Hand-shipped stage: run it yourself.
+- **Past versions** (`past.json`, `previews/past/<id>/<page>.html`, rebuilt by `make_previews.py` straight from git, never reconstructed): the version a stage put live is saved as the state of main **just before the next stage went live** (that commit's first parent), so it includes main edits made while it was live. The version before the first published stage is saved too ("Before Nov 30"). A page is listed under a version only if its file exists there and differs from the next version (or from Now for the newest). Label = the date the version went live (the publish commit's Toronto date); the editor shows the date range and the commit.
+- Past views are view only (Edit and Save off) and are silent copies (same stripping as previews: no scripts, players or embeds). Each keeps its own images and stylesheet from that commit, under `previews/past/<id>/assets/`.
+- Old links such as `edit/?p=links&s=dec1` keep working: a published stage id opens that past version, or Now if the page is the same as Now. The hub grid and compare page ignore published stages; compare has a Past dropdown.
+- `scripts/check_hub.py` also fails when a stage whose branch is on main is not done, a done stage has no/foreign `liveCommit`, a page still lists a done stage, or `past.json` and its previews disagree.
+- Dry run of the whole flow (nothing pushed): mirror-clone the repo, clone that, and run `python3 scripts/publish_due_stages.py --now 2026-12-18T00:01:00-05:00` there (tested 2026-12-13).
+
 ## Add a page
 1. Add an entry to `pages` in `pages.json`: `id` (short, unique), `type` (`main`, `release` or `download`: which section it sits in; pages with changes list first), `name`, `url`, `file` (path in the site repo), `thumb` (`now`),
    `changes` (`[]`), `compare` (`[]`).
@@ -30,8 +39,8 @@ Files: `pages.json` (the only thing to edit by hand; `scripts/check_hub.py` at t
    Re-run it whenever a release branch changes, then commit `v-fanuzpbo/` and push. Needs the release branches fetched locally.
 
 ## When a change goes live
-Merge the release branch as usual, then in `pages.json` drop that stage from `changes` and `compare` (and the stage if unused),
-set `thumb` to `now`, re-run `make_previews.py`, push.
+Dated stages: nothing to do, the publish job archives the stage (see "Published stages and Past versions"). Shipped by hand: run
+`python3 v-fanuzpbo/tools/archive_stage.py --stage <id> --live <commit it went live in>`, run `check_hub.py`, push.
 
 Each card and hidden redirect also shows "Open live", linking to `https://finnian.ca` + the entry's `url` (derived, no extra field; new pages not yet merged will 404 there until release).
 
