@@ -64,8 +64,11 @@ if os.path.exists(P): shutil.rmtree(P)
 os.makedirs(P + "/assets")
 for st in cfg["stages"].values():   # copy release-branch-only assets
     if st.get("done"): continue
+    # the editor's Worker rewrites /assets/x to previews/assets/x for every file GitHub compare lists as "added" on the stage branch
+    # (merge-base compare), even when main later got the same file; so copy those too (go-a-little-cover.jpg was a 404 in the Dec 18 view)
+    added = set(git("diff", "--name-only", "--diff-filter=A", f"main...{st['ref']}", "--", "assets").stdout.split())
     for n in git("ls-tree", "-r", "--name-only", st["ref"], "assets").stdout.split():
-        if n not in main_assets and not n.startswith("assets/email") and not n.endswith((".mp3", ".js", ".webm", ".mp4")):
+        if (n not in main_assets or n in added) and not n.startswith("assets/email") and not n.endswith((".mp3", ".js", ".webm", ".mp4")):
             open(P + "/assets/" + os.path.basename(n), "wb").write(git("show", f"{st['ref']}:{n}", raw=True).stdout)
 n_out = 0
 for pg in cfg["pages"]:
@@ -131,7 +134,8 @@ for i, v in enumerate(versions):
         pages.append(pg["id"])
     if pages:
         doc["versions"].append({"id": v["id"], "label": v["label"], "from": v["from"].isoformat() if v["from"] else None,
-            "until": v["until"].isoformat(), "snapshot": v["snap"][:7],
+            "until": v["until"].isoformat(), "snapshot": v["snap"][:7], "commit": v["snap"],
+            "at": git("show", "-s", "--format=%cI", v["snap"]).stdout.strip(),
             "basis": "main as it stood just before the next version went live (that commit's first parent)", "pages": pages})
 doc["versions"].reverse()   # newest first
 open(V + "/past.json", "w").write(json.dumps(doc, indent=1) + "\n")

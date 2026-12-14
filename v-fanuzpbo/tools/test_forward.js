@@ -1,0 +1,31 @@
+// node v-fanuzpbo/tools/test_forward.js  : unit tests for v-fanuzpbo/forward.js, then a scan of every hub page at main and each pending stage
+const F = require("../forward.js"), assert = require("assert"), cp = require("child_process"), fs = require("fs"), path = require("path");
+const t = (html, now) => F.detect(html, now), S = (js) => "<head><script>" + js + "</script></head>";
+const T0 = Date.parse("2026-12-14T00:00:00-05:00"), T1 = Date.parse("2026-12-19T00:00:00-05:00");
+let r = t(S('/* c */\nif (Date.now() < Date.parse("2026-12-18T00:00:00-05:00")) location.replace("https://hypeddit.com/finnian/go-a-little");'), T0);
+assert(r && r.active && r.host === "hypeddit.com" && r.until === Date.parse("2026-12-18T00:00:00-05:00"), "dated active");
+r = t(S('if (Date.now() < Date.parse("2026-12-18T00:00:00-05:00")) location.replace("https://hypeddit.com/x");'), T1); assert(r && !r.active, "dated passed");
+r = t(S('location.href = "/links/";'), T0); assert(r && r.active && r.until === null && r.host === "/links/", "undated href");
+r = t(S('window.location.assign("https://a.example/")'), T0); assert(r && r.active, "assign");
+r = t('<meta http-equiv="refresh" content="0; url=https://b.example/p">', T0); assert(r && r.kind === "meta" && r.host === "b.example", "meta");
+assert(!t('<noscript><meta http-equiv="refresh" content="0; url=/links/"></noscript>', T0), "noscript meta ignored");
+assert(!t(S('document.getElementById("a").addEventListener("click", function(){ location.href = "https://x.example/"; });'), T0), "click handler");
+assert(!t(S('btn.onclick = () => { location.href = "https://x.example/" }'), T0), "arrow handler");
+assert(!t(S('function go(){ location.replace("https://x.example/") }'), T0), "function body");
+assert(!t(S('if (c) location.replace("https://x.example/")'), T0), "unknown condition");
+assert(!t(S('if (c) { location.replace("https://x.example/") }'), T0), "unknown block condition");
+assert(!t(S('pop.location.href = "https://x.example/"'), T0), "other object");
+assert(!t(S('if (location.href == "https://x.example/") foo()'), T0), "comparison");
+assert(!t(S('var u="https://x.example/"; // location.replace("https://y.example/")'), T0), "comment");
+assert(!t('<script src="/a.js"></script><script type="application/ld+json">{"location":"x"}</script>', T0), "non-js");
+r = t(S('setTimeout(function () { location.replace("/links/"); }, 150);'), T0); assert(r && r.active, "timer redirect");
+r = t(S('if (Date.now() < Date.parse("2026-12-18T00:00:00-05:00")) { location.replace("https://h.example/"); }'), T0); assert(r && r.until, "dated block");
+assert(F.fmt(Date.parse("2026-12-18T00:00:00-05:00")) === "Dec 18, 12:00 am", F.fmt(Date.parse("2026-12-18T00:00:00-05:00")));
+console.log("unit tests ok");
+// scan: every page in pages.json (and hidden redirects) at main and at each pending stage tip
+const V = path.dirname(__dirname), REPO = path.dirname(V), cfg = JSON.parse(fs.readFileSync(V + "/pages.json", "utf8"));
+const show = (ref, f) => { try { return cp.execFileSync("git", ["show", ref + ":" + f], { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }) } catch (e) { return null } };
+const now = process.argv[2] ? Date.parse(process.argv[2]) : Date.now(), rows = [];
+const refs = Object.entries(cfg.stages).filter(([k, s]) => k === "now" || !s.done).map(([k, s]) => [k, s.ref]);
+cfg.pages.forEach(p => refs.forEach(([k, ref]) => { const h = show(ref.startsWith("main") ? ref : (cp.spawnSync("git", ["rev-parse", "-q", "--verify", ref], { cwd: REPO }).status === 0 ? ref : "origin/" + ref), p.file); if (h == null) return; const f = F.detect(h, now); if (f) rows.push(p.id + " @" + k + ": " + (f.active ? "FORWARDS" : "forward expired") + " -> " + f.to + (f.until ? " until " + F.fmt(f.until) : " (undated)") + " [" + f.kind + "]") }));
+console.log(rows.length ? rows.join("\n") : "no page forwards");

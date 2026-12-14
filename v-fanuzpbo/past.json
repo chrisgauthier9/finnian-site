@@ -6,11 +6,15 @@
    "from": "2026-11-30",
    "until": "2026-12-01",
    "snapshot": "7d6d5e3",
+   "commit": "7d6d5e3ec1dba6007f90f7fb734c54b93180ea25",
+   "at": "2026-11-30T10:39:42+00:00",
    "basis": "main as it stood just before the next version went live (that commit's first parent)",
    "pages": [
     "links",
+    "nwthy",
     "gal",
-    "bim"
+    "bim",
+    "ygm"
    ]
   },
   {
@@ -19,6 +23,8 @@
    "from": null,
    "until": "2026-11-30",
    "snapshot": "f9e20ab",
+   "commit": "f9e20ab288d2a0e2001751a689c3f8c4bba140f6",
+   "at": "2026-11-26T23:29:18-05:00",
    "basis": "main as it stood just before the next version went live (that commit's first parent)",
    "pages": [
     "home",

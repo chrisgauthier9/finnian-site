@@ -87,6 +87,19 @@ for sid, st in stages.items():
         if datetime.datetime.fromisoformat(st["at"]).tzinfo is None: raise ValueError("no UTC offset")
     except (KeyError, ValueError) as e:
         problems.append(f"stage {sid}: needs \"at\": \"YYYY-MM-DDTHH:MM:SS-05:00\" (ISO with offset, Toronto); the publish workflow merges the branch at that time ({e})")
+# editor Worker rewrite (gate/src/admin.js /admin/api/render): on an unpublished stage, every /assets/x the page references that GitHub compare
+# (merge base) lists as "added" is rewritten to /v-fanuzpbo/previews/assets/x; that file must exist or the editor shows a broken image
+import re
+for sid, st in stages.items():
+    r = ref(st["ref"])
+    if not r: continue
+    added = {f[len("assets/"):] for f in (git("diff", "--name-only", "--diff-filter=A", f"main...{r}", "--", "assets") or "").splitlines()}
+    for p in cfg["pages"]:
+        h = git("show", f"{r}:{p['file']}")
+        if h is None: continue
+        for n in sorted(set(re.findall(r'["\'(]/assets/([A-Za-z0-9_.\-]+)', h)) & added):
+            if not os.path.exists(f"{V}/previews/assets/{n}"):
+                problems.append(f"stage {sid}, page {p['id']}: the editor will rewrite /assets/{n} to previews/assets/{n} but that file is missing: run tools/make_previews.py")
 for n in notes: print("NOTE", n)
 for x in problems: print("MISMATCH", x)
 print("hub matches branches" if not problems else f"{len(problems)} mismatch(es): fix v-fanuzpbo/pages.json, run tools/make_previews.py")

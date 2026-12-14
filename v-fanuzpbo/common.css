@@ -20,3 +20,9 @@ main.cmp{flex-direction:row;max-width:none;margin:0;padding:0 16px 24px;gap:18px
 .live{font:11px var(--display);color:var(--mute);margin-top:4px}.live:hover{color:var(--ink);text-decoration:underline}
 
 .bd.unr{border-color:#c0392b;background:#c0392b;color:#fff}
+.fwwrap{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;min-width:0}
+.fwd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 22px;max-width:460px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+.fwd p{margin:0}.fwd-k{font:700 12px var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.fwd-a{font:700 15px var(--display);color:var(--chg);overflow-wrap:anywhere}.fwd-u{font:13px var(--display);color:var(--mute)}
+.fwt{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px;font:700 12px var(--display);color:var(--chg);background:var(--card)}
+.fwt small{font:10px var(--display);color:var(--mute)}

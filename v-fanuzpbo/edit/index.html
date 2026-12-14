@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>finnian.ca edit</title><link rel="stylesheet" href="/v-fanuzpbo/common.css?v=5">
+<meta name="robots" content="noindex,nofollow"><title>finnian.ca edit</title><link rel="stylesheet" href="/v-fanuzpbo/common.css?v=6">
 <style>
 html,body{height:100%}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .top{padding:10px 12px;gap:6px 12px;flex:none;align-items:center}.top h1{font-size:16px}.top a{font:700 13px var(--display)}
@@ -40,6 +40,7 @@ button:disabled{opacity:.5}
  <div class="r"><span class="n" id="cnt">tap any text, button or link to change it</span><button class="alt" id="bdis" disabled>Undo my changes</button><button class="alt" id="bjobs">Upcoming edits</button></div>
  <div class="r"><button id="bpub" disabled>Publish now</button><input type="datetime-local" id="when" aria-label="schedule time (Toronto)"><button class="alt" id="bsch" disabled>Schedule</button></div>
 </div>
+<script src="/v-fanuzpbo/forward.js?v=1"></script>
 <script>
 (function(){var m=/[#&]t=([^&]+)/.exec(location.hash);if(m){try{localStorage.setItem("fa_token",decodeURIComponent(m[1]));localStorage.setItem("fa_edit","1")}catch(e){}history.replaceState(null,"",location.pathname+location.search)}})();
 var API="https://finnian-gate.food-log.workers.dev/admin/api/";
@@ -94,13 +95,16 @@ function fdate(d){var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","
 // Past version: a saved copy of what was live (from git, see v-fanuzpbo/README.md). View only: no editing, no Save.
 function showPast(v){
  gen++;cur_past=v;pending={};sel=null;closeSheet();doc=null;
- var old=$("stage").querySelector("iframe");if(old)old.remove();
+ clearStage();
  if(!v){load();return}
  $("pastnote").style.display="block";
  $("pastnote").innerHTML='<b>Past version</b>'+E(v.from?"Live "+fdate(v.from)+" to "+fdate(v.until):"Live until "+fdate(v.until))+'. As it stood on '+E(fdate(v.until))+' (commit '+E(v.snapshot)+'). View only: a silent copy, so players and scripts are off.';
  $("bedit").disabled=true;$("bedit").textContent="Edit: off";$("bedit").classList.remove("on");$("bar").style.display="none";$("sheet").style.display="none";
  $("lock").style.display="none";
- var f=document.createElement("iframe");f.title="past version";f.setAttribute("sandbox","allow-scripts");f.src="/v-fanuzpbo/previews/past/"+encodeURIComponent(v.id)+"/"+encodeURIComponent(pg.id)+".html";$("stage").appendChild(f)}
+ var g=gen;
+ FWD.load(pg.file,v.commit||v.snapshot).then(function(src){if(g!==gen)return;var fw=src&&FWD.detect(src,Date.parse(v.at||(v.until+"T12:00:00-05:00")));
+  if(fw&&fw.active){showCard(fw,true);return}
+  var f=document.createElement("iframe");f.title="past version";f.setAttribute("sandbox","allow-scripts");f.src="/v-fanuzpbo/previews/past/"+encodeURIComponent(v.id)+"/"+encodeURIComponent(pg.id)+".html";$("stage").appendChild(f)})}
 function isMain(){return stg==="now"}
 function label(){return cfg.stages[stg].label.replace(/^~/,"")}
 function load(){
@@ -108,13 +112,25 @@ function load(){
  pending={};sel=null;closeSheet();doc=null;refresh();
  ref=cfg.stages[stg].ref;
  $("bpub").textContent="Save";
- var old=$("stage").querySelector("iframe");if(old)old.remove();
+ clearStage();
  $("lock").style.display="block";$("lock").textContent="loading "+pg.name+" ("+label()+")...";
+ // a page that is forwarding right now (read from its own source, at view time) shows a card instead of the page
+ FWD.load(pg.file,ref).then(function(src){if(mygen!==gen)return;var f=src&&FWD.detect(src);
+  if(f&&f.active){showCard(f,false);return}
+  render()})
+ function render(){
  api("render?path="+encodeURIComponent(pg.file)+"&ref="+encodeURIComponent(ref)).then(function(d){
   if(mygen!==gen)return;   // the user switched version while this was loading
   sha=d.sha;fields=d.fields;$("lock").style.display="none";
   var f=document.createElement("iframe");f.title="page";f.onload=function(){setup(f)};f.srcdoc=d.html;$("stage").appendChild(f);
  }).catch(function(e){if(mygen!==gen)return;$("lock").textContent=e.message;msg(e.message)})}
+}
+function clearStage(){var o=$("stage").querySelector("iframe,.fwwrap");while(o){o.remove();o=$("stage").querySelector("iframe,.fwwrap")}}
+function showCard(f,past){
+ $("lock").style.display="none";$("bar").style.display="none";$("sheet").style.display="none";
+ $("bedit").disabled=true;$("bedit").textContent="Edit: off";$("bedit").classList.remove("on");
+ var old=$("stage").querySelector("iframe,.fwwrap");while(old){old.remove();old=$("stage").querySelector("iframe,.fwwrap")}
+ var w=document.createElement("div");w.className="fwwrap";w.innerHTML=FWD.card(f,past);$("stage").appendChild(w)}
 function setup(f){
  doc=f.contentDocument;
  var st=doc.createElement("style");st.textContent=
