@@ -28,7 +28,9 @@
    "ref": "release/go-a-little-dec18",
    "ignore": [
     "never-wanted-to-hurt-you/index.html"
-   ]
+   ],
+   "done": true,
+   "liveCommit": "5079986c1e35a68c1b8dfb9e003bb43d7b7a9eed"
   }
  },
  "pages": [
@@ -38,12 +40,9 @@
    "url": "/",
    "file": "index.html",
    "thumb": "now",
-   "changes": [
-    "dec18"
-   ],
+   "changes": [],
    "compare": [
-    "now",
-    "dec18"
+    "now"
    ],
    "type": "main"
   },
@@ -53,12 +52,9 @@
    "url": "/links/",
    "file": "links/index.html",
    "thumb": "now",
-   "changes": [
-    "dec18"
-   ],
+   "changes": [],
    "compare": [
-    "now",
-    "dec18"
+    "now"
    ],
    "type": "main"
   },
@@ -81,12 +77,9 @@
    "url": "/go-a-little/",
    "file": "go-a-little/index.html",
    "thumb": "now",
-   "changes": [
-    "dec18"
-   ],
+   "changes": [],
    "compare": [
-    "now",
-    "dec18"
+    "now"
    ],
    "placeholders": {
     "nov30": "ALL",
@@ -100,12 +93,10 @@
    "name": "Go A Little download (new)",
    "url": "/go-a-little/download/",
    "file": "go-a-little/download/index.html",
-   "thumb": "dec18",
-   "changes": [
-    "dec18"
-   ],
+   "thumb": "now",
+   "changes": [],
    "compare": [
-    "dec18"
+    "now"
    ],
    "type": "download"
   },

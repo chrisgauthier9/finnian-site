@@ -1,13 +1,28 @@
 {
  "versions": [
   {
+   "id": "dec1",
+   "label": "Dec 1",
+   "from": "2026-12-01",
+   "until": "2026-12-18",
+   "snapshot": "cb9f539",
+   "commit": "cb9f5391a05794516ac0395f8f8b5e8e3ee77b9f",
+   "at": "2026-12-17T16:21:59-05:00",
+   "basis": "main as it stood just before the next version went live (that commit's first parent)",
+   "pages": [
+    "home",
+    "links",
+    "gal"
+   ]
+  },
+  {
    "id": "nov30",
    "label": "Nov 30",
    "from": "2026-11-30",
    "until": "2026-12-01",
    "snapshot": "7d6d5e3",
    "commit": "7d6d5e3ec1dba6007f90f7fb734c54b93180ea25",
-   "at": "2026-11-30T10:39:42+00:00",
+   "at": "2026-11-30T10:39:42Z",
    "basis": "main as it stood just before the next version went live (that commit's first parent)",
    "pages": [
     "home",
