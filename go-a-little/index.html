@@ -2,13 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>
-/* Before release (Fri Dec 18 2026, midnight Toronto) this page is the pre-save: send people to Hypeddit. */
-if (Date.now() < Date.parse("2026-12-18T00:00:00-05:00")) location.replace("https://hypeddit.com/finnian/go-a-little");
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>go a little – finnian</title>
-<meta name="description" content="go a little by finnian, out now. Listen on Spotify, Apple Music, SoundCloud, Bandcamp and more.">
+<meta name="description" content="go a little by finnian, out now. Listen on Spotify, Apple Music, SoundCloud and more.">
 <link rel="canonical" href="https://finnian.ca/go-a-little/">
 <meta property="og:type" content="music.song">
 <meta property="og:title" content="go a little – finnian">
@@ -35,11 +31,14 @@ if (Date.now() < Date.parse("2026-12-18T00:00:00-05:00")) location.replace("http
     <p class="typed">out now, listen anywhere.</p>
 
     <div class="stack">
-      <!-- Release morning: swap each Hypeddit/profile fallback for the track's own store link. Swap the placeholder cover (assets/go-a-little-placeholder.svg) for the real one. -->
+      <!-- RELEASE MORNING (Dec 18): replace the Hypeddit fallbacks with the real track links for Spotify, Apple Music and Deezer, and the SoundCloud profile link with the track URL.
+           Then add, only once each real track link exists, in this order: Beatport (after SoundCloud/Download, before Deezer), Amazon Music and Tidal (after Deezer).
+           Order is Spotify, Apple Music, SoundCloud, Download, Beatport, Deezer, Amazon Music, Tidal; all plain "btn"; no Bandcamp button. Never guess a link.
+           Download goes to /go-a-little/download/; fill the SoundCloud id in gate/src/worker.js and check the permalink in the download page too. -->
       <a class="btn" href="https://hypeddit.com/finnian/go-a-little">Spotify</a>
       <a class="btn" href="https://hypeddit.com/finnian/go-a-little">Apple Music</a>
       <a class="btn" href="https://soundcloud.com/finnian_music">SoundCloud</a>
-      <a class="btn" href="https://finnianmusictoronto.bandcamp.com">Bandcamp</a>
+      <a class="btn" href="/go-a-little/download/">Download</a>
       <a class="btn" href="https://hypeddit.com/finnian/go-a-little">Deezer</a>
     </div>
 
